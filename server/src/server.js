@@ -4,13 +4,14 @@ import connectDB from "./config/db.js"
 import dotenv from "dotenv";
 import { rateLimiter } from './middleware/rateLimiter.js';
 import cors from "cors"
+import path from 'path'
 
 dotenv.config();
 
 
 const app = express()
 const port = process.env.PORT
-
+const __dirname = path.resolve()
 
 
 
@@ -29,6 +30,12 @@ app.use(rateLimiter)
 
 
 app.use("/api/notes", notesRoutes);
+
+app.use(express.static(path.join(__dirname,"../client/dist")))
+
+app.get("*",(req,res)=>{
+  res.sendFile(path.join(__dirname,"../client","dist","index.html"))
+})
 
 
 connectDB().then(()=>{
